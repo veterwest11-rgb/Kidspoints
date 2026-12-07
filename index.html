@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мои баллы</title>
+<style>
+:root{--acc:#ff7a1a;--acc2:#21d07a;--ink:#14213d;--blue:#2a5cff}
+body{font-family:"Trebuchet MS",Verdana,sans-serif;margin:0;color:var(--ink);min-height:100vh;
+ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22220%22%20height%3D%22220%22%3E%3Cg%20font-size%3D%2234%22%20opacity%3D%220.13%22%3E%3Ctext%20x%3D%2210%22%20y%3D%2245%22%3E%E2%9A%BD%3C/text%3E%3Ctext%20x%3D%22120%22%20y%3D%2270%22%3E%F0%9F%8E%AE%3C/text%3E%3Ctext%20x%3D%2255%22%20y%3D%22125%22%3E%F0%9F%8F%80%3C/text%3E%3Ctext%20x%3D%22160%22%20y%3D%22160%22%3E%F0%9F%9A%80%3C/text%3E%3Ctext%20x%3D%2215%22%20y%3D%22200%22%3E%F0%9F%8F%86%3C/text%3E%3Ctext%20x%3D%22105%22%20y%3D%22210%22%3E%E2%AD%90%3C/text%3E%3C/g%3E%3C/svg%3E"),linear-gradient(160deg,#0b1a4a 0%,#1d3fa8 55%,#0f7a5a 100%);background-attachment:fixed}
+header{background:linear-gradient(90deg,#ff7a1a,#ffb21a);color:#14213d;padding:12px 16px;font-size:21px;font-weight:900;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 0 #b84f00;position:sticky;top:0;z-index:5;letter-spacing:.5px}
+header span::before{content:"🏆 "}
+main{padding:14px 12px 40px;max-width:700px;margin:auto}
+.card{background:rgba(255,255,255,.96);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 5px 0 rgba(0,0,0,.25);border:3px solid #ffd23f}
+.card b{font-size:17px}
+.task{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:2px dashed #e3e8f5}
+.task:last-child{border:0}.task .t{flex:1;font-size:16px}.note{font-size:12px;color:#6b7590}
+.chk{width:38px;height:38px;border-radius:12px;border:3px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;background:#eef3ff;flex-shrink:0}
+.chk.on{background:var(--acc2);border-color:#14935a;color:#fff;box-shadow:0 0 10px #21d07a99}
+.chk.bad{background:#e33;border-color:#a11;color:#fff}
+button{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:11px 15px;font-size:15px;font-weight:700;margin:3px;box-shadow:0 4px 0 #1736a8;font-family:inherit}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #1736a8}
+button.g{background:#e8ecf7;color:var(--ink);box-shadow:0 4px 0 #b8c0d6}
+button.r{background:#e33;box-shadow:0 4px 0 #a11}
+header button.g{background:#14213d;color:#fff;box-shadow:0 3px 0 #000}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+nav button{background:rgba(255,255,255,.18);box-shadow:0 4px 0 rgba(0,0,0,.3)}
+nav button.a{background:var(--acc);color:#14213d;box-shadow:0 4px 0 #b84f00}
+.big{font-size:34px;font-weight:900;color:var(--acc)}
+img.th{width:60px;height:60px;object-fit:cover;border-radius:10px;border:2px solid #ffd23f}
+.ok{color:#14935a;font-weight:700}.no{color:#9aa3b8}
+</style></head><body>
+<header><span id="hd">Мои баллы</span><button class="g" onclick="parentLogin()">🔒</button></header>
+<main id="app"></main>
+<script>
+// ====== НАСТРОЙКИ (можно менять) ======
+const KIDS={egor:{name:'Егор',subjects:5,bank:[['Научился завязывать шнурки',300],['Закончил четверть без троек',500],['Месяц без сломанных/потерянных вещей',100]]},
+            ilya:{name:'Илья',subjects:4,bank:[['Закончил четверть без троек',500],['Месяц без сломанных/потерянных вещей',100]]}};
+const LISTS={
+ morning:{title:'🌅 Утро',tasks:[['Встал, выключил будильник'],['Умылся'],['Почистил зубы','7 минут по таймеру'],['Оделся'],['Заправил кровать','',1],['Зарядка','5 минут'],['Проверил рюкзак']]},
+ evening:{title:'🌙 Вечер',tasks:[['Собрал рюкзак на завтра'],['Одежда на завтра на стуле'],['Убрал комнату','10 минут по таймеру'],['Спорт','15 минут'],['Душ'],['Почистил зубы','7 минут по таймеру'],['Гаджеты на зарядку','вне комнаты'],['Закончил игры и книжки','за 15 минут до сна']]},
+ clean:{title:'🧹 Уборка',tasks:[['Мусор — в ведро'],['Одежда — в шкаф или корзину'],['Посуда — на кухню'],['Вещи со стола — на места'],['На полу ничего не лежит','',1],['Проверил ведро в 19:00'],['Если полное — вынес','',1],['Вставил новый пакет','',1]]},
+ lessons:{title:'📚 Уроки',tasks:null}};
+const REWARDS=[['Вечером',[['15 минут игры',10],['Выбрать десерт',10],['Сыграть с папой или мамой',15],['Лечь на 15 минут позже в выходной',20],['День без одной обязанности',25],['Выбрать фильм',30]]],
+ ['За неделю',[['Время один на один с мамой или папой',80],['Поход с другом в кафе',100],['Кино, картинг или батуты',120],['Друг с ночёвкой',150],['Покупка до 1000 ₽',200]]],
+ ['За месяц',[['Поход всей семьёй',600]]]];
+const PARENT_ACTIONS=[['Неделя без двоек',10],['Неделя без троек',30],['Неделя на одни пятёрки',50],['Бонус за честность',5],['Обман в серьёзном',-20],['Драка',-15],['Отказ от уроков / саботаж',-10]];
+const BANK_GOAL=['Поездка на Новый год к бабушке Ларисе',5000];
+// ======================================
+const S={get:(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d)),set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+let kid=S.get('kid',null),view='morning',parent=false,dayOff=0;
+const fmt=d=>d.toISOString().slice(0,10);
+const dayKey=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return fmt(d)};
+function weekDays(off=0){const d=new Date();const wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd+off*7);return [...Array(7)].map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return fmt(x)})}
+const DN=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+function tasksOf(l){if(l!=='lessons')return LISTS[l].tasks;const t=[['На столе только нужное, вода рядом'],['Телефон — в другой комнате'],['Выписал задания на листок']];
+ for(let i=1;i<=KIDS[kid].subjects;i++)t.push(['Предмет '+i,'20–50 минут, пустые не считаются']);t.push(['Вычеркнул все задания'],['Показал родителю','2 минуты']);return t}
+const day=k=>S.get('d:'+kid+':'+k,{});const saveDay=(k,v)=>S.set('d:'+kid+':'+k,v);
+function dayPoints(k){const d=day(k);let p=0;for(const id in d){const e=d[id];if(id==='help')p+=e.n||0;else if(id==='big')p+=e.done&&!e.bad?3:0;else if(e.done&&!e.bad)p+=1}return p}
+const ledger=()=>S.get('l:'+kid,[]);
+function balance(){let p=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('d:'+kid+':'))p+=dayPoints(k.split(':')[2])}
+ return p+ledger().filter(e=>!e.bank).reduce((a,e)=>a+e.p,0)}
+const bankTotal=()=>ledger().filter(e=>e.bank).reduce((a,e)=>a+e.p,0);
+// ---- фото в IndexedDB ----
+let db;const dbp=new Promise(r=>{const q=indexedDB.open('photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>{db=q.result;r()}});
+const putPhoto=(id,data)=>new Promise(r=>{const t=db.transaction('p','readwrite');t.objectStore('p').put(data,id);t.oncomplete=r});
+const getPhoto=id=>new Promise(r=>{const q=db.transaction('p').objectStore('p').get(id);q.onsuccess=()=>r(q.result)});
+function takePhoto(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.capture='environment';
+ i.onchange=()=>{const f=i.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,800/Math.max(img.width,img.height));
+ c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.7))};img.src=URL.createObjectURL(f)};i.click()}
+// ---- экраны ----
+const app=document.getElementById('app');
+function render(){document.getElementById('hd').textContent=kid?(KIDS[kid].name+' · '+balance()+' б.'):'Мои баллы';
+ if(!kid)return pickKid();if(parent)return renderParent();
+ const tabs=Object.keys(LISTS).map(l=>`<button class="${view===l?'a':''}" onclick="view='${l}';render()">${LISTS[l].title}</button>`).join('')+
+  `<button class="${view==='rewards'?'a':''}" onclick="view='rewards';render()">🎁 Награды</button><button class="${view==='week'?'a':''}" onclick="view='week';render()">📊 Неделя</button>`;
+ let h=`<nav>${tabs}</nav>`;
+ if(view==='rewards')h+=rewardsHtml();else if(view==='week')h+=weekHtml(0,false);else h+=listHtml(view,dayKey());
+ app.innerHTML=h}
+function listHtml(l,k){const d=day(k);let h=`<div class="card"><b>${LISTS[l].title}</b> · сегодня<br>`;
+ tasksOf(l).forEach((t,i)=>{const id=l+i,e=d[id]||{};h+=`<div class="task"><div class="chk ${e.done?(e.bad?'bad':'on'):''}" onclick="tick('${l}',${i})">${e.done?(e.bad?'✗':'✓'):''}</div>
+  <div class="t">${t[0]}${t[2]?' 📷':''}<div class="note">${t[1]||''}</div></div><span>1 б.</span></div>`});
+ if(l==='clean'){h+=`<div class="task"><button onclick="help(1)">+ Помощь родителям</button><span class="t">сегодня: ${(d.help||{}).n||0}</span></div>
+  <div class="task"><div class="chk ${(d.big||{}).done?'on':''}" onclick="bigClean()">${(d.big||{}).done?'✓':''}</div><div class="t">Большая уборка 📷</div><span>3 б.</span></div>`}
+ return h+'</div>'}
+function tick(l,i){const k=dayKey(),d=day(k),id=l+i,t=tasksOf(l)[i];
+ if(d[id]&&d[id].done){if(d[id].bad)return;delete d[id];saveDay(k,d);return render()}
+ const done=ph=>{d[id]={done:true,t:Date.now()};if(ph){d[id].photo=k+id+Date.now();putPhoto(d[id].photo,ph)}saveDay(k,d);render()};
+ if(t[2])takePhoto(done);else done()}
+function help(){const k=dayKey(),d=day(k);d.help={n:((d.help||{}).n||0)+1};saveDay(k,d);render()}
+function bigClean(){const k=dayKey(),d=day(k);if((d.big||{}).done)return;takePhoto(ph=>{const id=k+'big';putPhoto(id,ph);d.big={done:true,photo:id};saveDay(k,d);render()})}
+function rewardsHtml(){const b=balance();let h=`<div class="card">В копилке: <span class="big">${b}</span> б.<br>Банк достижений: <b>${bankTotal()}</b> из ${BANK_GOAL[1]} (${BANK_GOAL[0]})</div>`;
+ REWARDS.forEach(([g,items])=>{h+=`<div class="card"><b>${g}</b>`;items.forEach(([n,p])=>h+=`<div class="task"><span class="t ${b>=p?'ok':'no'}">${b>=p?'✅':'⏳'} ${n}</span><b>${p} б.</b></div>`);h+='</div>'});
+ return h+'<div class="card note">Потратить баллы помогает мама или папа.</div>'}
+function weekHtml(off,isParent){const days=weekDays(off);let h=`<div class="card"><b>Неделя ${days[0]} — ${days[6]}</b><br>`;let tot=0;
+ days.forEach((k,i)=>{const p=dayPoints(k);tot+=p;h+=`<div class="task"><span class="t">${DN[i]} ${k.slice(5)}</span><b>${p} б.</b>${isParent?`<button class="g" onclick="reviewDay('${k}')">Проверить</button>`:''}</div>`});
+ const led=ledger().filter(e=>days.includes(e.d));led.forEach(e=>{tot+=e.bank?0:e.p;h+=`<div class="task"><span class="t note">${e.n}${e.bank?' (в банк)':''}</span><b>${e.p>0?'+':''}${e.p}</b></div>`});
+ return h+`<div class="task"><b class="t">Итого за неделю</b><span class="big">${tot}</span></div></div>`}
+// ---- родительский режим ----
+function parentLogin(){if(parent){parent=false;return render()}const pin=S.get('pin','1234');const v=prompt('Пароль родителя:');if(v===pin){parent=true;render()}else if(v!==null)alert('Неверный пароль')}
+function pickKid(){app.innerHTML='<div class="card"><b>Чьё это устройство?</b><br>'+Object.keys(KIDS).map(k=>`<button onclick="setKid('${k}')">${KIDS[k].name}</button>`).join('')+'</div>'}
+function setKid(k){kid=k;S.set('kid',k);render()}
+let wOff=0;
+function renderParent(){let h=`<div class="card"><b>Родительский режим</b> · ${KIDS[kid].name}<br><button class="g" onclick="wOff--;render()">◀ Неделя</button><button class="g" onclick="wOff=Math.min(0,wOff+1);render()">Неделя ▶</button></div>`;
+ h+=weekHtml(wOff,true);
+ h+='<div class="card"><b>Бонусы и штрафы</b><br>'+PARENT_ACTIONS.map(([n,p])=>`<button class="${p<0?'r':''}" onclick="addL('${n}',${p})">${n} ${p>0?'+':''}${p}</button>`).join('')+`<button class="g" onclick="custom(false)">Другое…</button></div>`;
+ h+='<div class="card"><b>Потратить на награду</b><br>'+REWARDS.flatMap(g=>g[1]).map(([n,p])=>`<button class="g" onclick="spend('${n}',${p})">${n} −${p}</button>`).join('')+'</div>';
+ h+=`<div class="card"><b>Банк достижений: ${bankTotal()} б.</b><br>`+KIDS[kid].bank.map(([n,p])=>`<button onclick="addL('${n}',${p},true)">${n} +${p}</button>`).join('')+`<button class="g" onclick="custom(true)">Другое…</button></div>`;
+ h+=`<div class="card"><button class="g" onclick="newPin()">Сменить пароль</button><button class="g" onclick="if(confirm('Сменить ребёнка?')){localStorage.removeItem('kid');kid=null;parent=false;render()}">Сменить ребёнка</button><button onclick="parent=false;render()">Выйти</button></div>`;
+ app.innerHTML=h}
+function addL(n,p,bank=false){if(!confirm(n+': '+(p>0?'+':'')+p+'?'))return;const l=ledger();l.push({d:dayKey(),n,p,bank});S.set('l:'+kid,l);render()}
+function spend(n,p){if(balance()<p)return alert('Не хватает баллов');addL('Награда: '+n,-p)}
+function custom(bank){const n=prompt('За что?');if(!n)return;const p=parseInt(prompt('Сколько баллов (минус для штрафа)?'));if(!isNaN(p))addL(n,p,bank)}
+function newPin(){const p=prompt('Новый пароль:');if(p){S.set('pin',p);alert('Готово')}}
+async function reviewDay(k){await dbp;const d=day(k);let h=`<div class="card"><b>Проверка ${k}</b><br><span class="note">Нажми на галочку, чтобы снять или вернуть её.</span></div>`;
+ for(const l of Object.keys(LISTS)){h+=`<div class="card"><b>${LISTS[l].title}</b>`;for(const [i,t] of tasksOf(l).entries()){const e=d[l+i];if(!e||!e.done)continue;
+  const img=e.photo?await getPhoto(e.photo):null;h+=`<div class="task"><div class="chk ${e.bad?'bad':'on'}" onclick="toggleBad('${k}','${l+i}')">${e.bad?'✗':'✓'}</div><span class="t">${t[0]}</span>${img?`<img class="th" src="${img}" onclick="window.open().document.write('<img src=${img} style=width:100%>')">`:''}</div>`}h+='</div>'}
+ if(d.help)h+=`<div class="card">Помощь родителям: ${d.help.n} <button class="g" onclick="fixHelp('${k}')">Исправить</button></div>`;
+ if(d.big){const img=await getPhoto(d.big.photo);h+=`<div class="card task"><div class="chk ${d.big.bad?'bad':'on'}" onclick="toggleBad('${k}','big')">${d.big.bad?'✗':'✓'}</div><span class="t">Большая уборка</span>${img?`<img class="th" src="${img}">`:''}</div>`}
+ app.innerHTML=h+`<button onclick="render()">← Назад</button>`}
+function toggleBad(k,id){const d=day(k);d[id].bad=!d[id].bad;saveDay(k,d);reviewDay(k)}
+function fixHelp(k){const n=parseInt(prompt('Сколько поручений на самом деле?'));if(isNaN(n))return;const d=day(k);d.help={n};saveDay(k,d);reviewDay(k)}
+dbp.then(render);
+</script></body></html>
